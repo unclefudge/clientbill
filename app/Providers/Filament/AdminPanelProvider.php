@@ -32,6 +32,12 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
+            ->brandName(fn () => app()->environment('local')
+                ? new \Illuminate\Support\HtmlString(
+                    e(config('app.name', 'ClientBill'))
+                    . ' <span style="display:inline-block;margin-left:8px;padding:3px 7px;border-radius:5px;background:#facc15;color:#422006;font-size:11px;font-weight:800;line-height:1.2;vertical-align:middle;letter-spacing:0.06em;">LOCAL</span>'
+                )
+                : config('app.name', 'ClientBill'))
             ->path('/')
             /*->routes(function ($router) {
                 $router
