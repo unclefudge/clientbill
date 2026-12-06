@@ -29,9 +29,7 @@ class InvoicePdfController extends Controller
             ->margins(0, 0, 0, 0)
             ->save($pdfPath);
 
-        //return response()->file($pdfPath);
-        // return response()->download($pdfPath, "Invoice-{$invoice->id}.pdf");
-        return response()->download($pdfPath, "{$invoice->client->name} Invoice-{$invoice->id}.pdf", [
+        return response()->download($pdfPath, $invoice->invoiceFilenameBase() . '.pdf', [
             'Content-Type' => 'application/pdf',
             'X-Content-Type-Options' => 'nosniff',
         ]);

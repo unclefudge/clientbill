@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Invoice extends Model
 {
@@ -267,21 +268,20 @@ class Invoice extends Model
 
     }
 
-    public function getInvoiceClientNameAttribute()
+    public function invoiceFilenameBase(): string
     {
-        if ($this->client_id == 1)
-            return 'CapeCod';
-        if ($this->client_id == 2)
-            return 'AOO';
-        if ($this->client_id == 3)
-            return 'C3';
-        if ($this->client_id == 5)
-            return 'Asia Advisory';
-        if ($this->client_id == 6)
-            return 'ThirdSector';
-        if ($this->client_id == 7)
-            return 'Bralca';
-        return 'Invoice';
+        $client = $this->client;
+        $name = trim((string) $client?->short_name);
+        if ($name === '') {
+            $name = (string) $client?->name;
+        }
+
+        $safeName = preg_replace('/[^A-Za-z0-9 ._-]+/', ' ', Str::ascii($name));
+        $safeName = trim(substr($safeName, 0, 80), ' .');
+        $prefix = $safeName !== '' ? $safeName : 'Invoice';
+        $number = str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+
+        return "{$prefix} {$number}";
     }
 
     protected static function booted()

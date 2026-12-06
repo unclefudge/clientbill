@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Client extends Model
 {
-    protected $fillable = ['name', 'code', 'contact', 'email', 'phone', 'address', 'suburb', 'state', 'postcode', 'rate', 'order', 'notes', 'active'];
+    protected $fillable = ['name', 'short_name', 'code', 'contact', 'email', 'phone', 'address', 'suburb', 'state', 'postcode', 'rate', 'order', 'notes', 'active'];
 
     public function projects(): HasMany
     {

@@ -23,12 +23,17 @@ class ClientForm
                     ->required()
                     ->numeric()
                     ->default(85.0),
+                TextInput::make('short_name')
+                    ->columnSpan(['sm' => 1, 'md' => 4, 'lg' => 4])
+                    ->label('Short name')
+                    ->maxLength(80)
+                    ->helperText('Leave blank to use the client name.'),
                 TextInput::make('email')
-                    ->columnSpan(['sm' => 1, 'md' => 6, 'lg' => 6])
+                    ->columnSpan(['sm' => 1, 'md' => 4, 'lg' => 4])
                     ->label('Email address')
                     ->email(),
                 TextInput::make('phone')
-                    ->columnSpan(['sm' => 1, 'md' => 6, 'lg' => 6])
+                    ->columnSpan(['sm' => 1, 'md' => 4, 'lg' => 4])
                     ->tel(),
                 TextInput::make('address')
                     ->columnSpan(['sm' => 1, 'md' => 4, 'lg' => 4]),
