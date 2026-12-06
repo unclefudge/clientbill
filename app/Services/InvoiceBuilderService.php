@@ -113,18 +113,25 @@ class InvoiceBuilderService
         $hostingRows = [];
         foreach ($hosting as $h) {
             $description = (string) $h->description;
+            $name = trim((string) $h->name);
+            $domain = trim((string) $h->domain);
+            $summary = $h->summary;
 
             if (trim($description) === '') {
-                $name = trim((string) $h->name);
-                $domain = trim((string) $h->domain);
-                $label = $name !== '' ? $name : $domain;
-                $description = $label !== '' ? Str::substr("Web Hosting for {$label}", 0, 255) : 'Web Hosting';
+                $description = $name !== '' ? "Web Hosting for {$name}" : 'Web Hosting';
+            }
+
+            $summaryLines = preg_split('/\R/', (string) $summary);
+            $summaryLines = array_map(fn (string $line) => Str::lower(trim($line)), $summaryLines);
+
+            if ($domain !== '' && ! in_array(Str::lower($domain), $summaryLines, true)) {
+                $summary = trim($domain . "\n" . $summary);
             }
 
             $hostingRows[] = [
                 'id' => $h->id,
-                'description' => $description,
-                'summary' => $h->summary,
+                'description' => Str::substr($description, 0, 255),
+                'summary' => $summary,
                 'rate' => $h->rate,
                 'quantity' => 1,
                 'amount' => $h->rate,
