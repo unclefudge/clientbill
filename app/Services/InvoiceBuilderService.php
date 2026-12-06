@@ -10,6 +10,7 @@ use App\Models\InvoiceItem;
 use App\Models\TimeEntry;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class InvoiceBuilderService
 {
@@ -111,9 +112,18 @@ class InvoiceBuilderService
 
         $hostingRows = [];
         foreach ($hosting as $h) {
+            $description = (string) $h->description;
+
+            if (trim($description) === '') {
+                $name = trim((string) $h->name);
+                $domain = trim((string) $h->domain);
+                $label = $name !== '' ? $name : $domain;
+                $description = $label !== '' ? Str::substr("Web Hosting for {$label}", 0, 255) : 'Web Hosting';
+            }
+
             $hostingRows[] = [
                 'id' => $h->id,
-                'description' => $h->description,
+                'description' => $description,
                 'summary' => $h->summary,
                 'rate' => $h->rate,
                 'quantity' => 1,
@@ -234,15 +244,19 @@ class InvoiceBuilderService
             }
 
             // Hosting
+            $hostingRows = collect($raw['items']['hosting'])->keyBy('id');
+
             foreach ($raw['hostingModels'] as $h) {
+                $row = $hostingRows->get($h->id);
+
                 InvoiceItem::create([
                     'invoice_id' => $invoice->id,
                     'hosting_id' => $h->id,
                     'type' => 'hosting',
-                    'description' => $h->description,
-                    'summary' => $h->summary,
-                    'quantity' => 1,
-                    'rate' => $h->rate,
+                    'description' => $row['description'],
+                    'summary' => $row['summary'],
+                    'quantity' => $row['quantity'],
+                    'rate' => $row['rate'],
                 ]);
 
                 $h->last_renewed = $h->next_renewal;
