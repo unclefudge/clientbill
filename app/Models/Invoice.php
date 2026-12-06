@@ -275,6 +275,12 @@ class Invoice extends Model
             return 'AOO';
         if ($this->client_id == 3)
             return 'C3';
+        if ($this->client_id == 5)
+            return 'Asia Advisory';
+        if ($this->client_id == 6)
+            return 'ThirdSector';
+        if ($this->client_id == 7)
+            return 'Bralca';
         return 'Invoice';
     }
 
